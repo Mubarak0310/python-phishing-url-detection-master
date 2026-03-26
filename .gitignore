@@ -1,0 +1,6 @@
+.venv/
+zenv/
+**/__pycache__/
+*.log
+image*.png
+project_report.md.resolved

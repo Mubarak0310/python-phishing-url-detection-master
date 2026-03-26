@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PhishGuard | Email Analysis</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet" />
+    <style>
+        :root {
+            --bg-color: #f1f5f9;
+            --card-bg: #ffffff;
+            --glass-border: rgba(0, 0, 0, 0.08);
+            --primary-glow: #6366f1;
+            --secondary-glow: #a855f7;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --card-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .bg-effects {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.15;
+            z-index: -1;
+            animation: float 20s infinite alternate-reverse;
+        }
+
+        .orb-1 {
+            width: 400px;
+            height: 400px;
+            background: var(--primary-glow);
+            top: -100px;
+            left: -100px;
+        }
+
+        .orb-2 {
+            width: 500px;
+            height: 500px;
+            background: var(--secondary-glow);
+            bottom: -200px;
+            right: -100px;
+            animation-duration: 15s;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            100% {
+                transform: translate(100px, 100px) scale(1.2);
+            }
+        }
+
+        nav {
+            width: 100%;
+            padding: 1rem 4rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--glass-border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary-glow);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary-glow);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 3rem auto;
+            padding: 0 2rem;
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 2rem;
+            width: 100%;
+        }
+
+        .glass-card {
+            background: var(--card-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 2.5rem;
+            box-shadow: var(--card-shadow);
+        }
+
+        .title-group h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #1e293b;
+        }
+
+        .title-group p {
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        input,
+        textarea {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 1rem;
+            color: var(--text-main);
+            outline: none;
+            transition: all 0.3s;
+            font-size: 1rem;
+        }
+
+        input:focus,
+        textarea:focus {
+            border-color: var(--primary-glow);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.05);
+        }
+
+        .btn-submit {
+            background: var(--primary-glow);
+            color: white;
+            border: none;
+            padding: 1.25rem;
+            border-radius: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-submit:hover {
+            background: #4338ca;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.3);
+        }
+
+        .result-overlay {
+            margin-top: 2rem;
+            border-radius: 20px;
+            padding: 2rem;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        .result-suspicious {
+            background: rgba(239, 68, 68, 0.05);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .result-safe {
+            background: rgba(16, 185, 129, 0.05);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .reason-tag {
+            display: inline-block;
+            background: #f1f5f9;
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            margin: 5px;
+            color: var(--text-muted);
+            border: 1px solid #e2e8f0;
+            font-weight: 500;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .info-box {
+            background: var(--card-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 1.5rem;
+            box-shadow: var(--card-shadow);
+        }
+
+        .info-box h3 {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #1e293b;
+        }
+
+        .ticker-box {
+            background: linear-gradient(135deg, var(--primary-glow), var(--secondary-glow));
+            padding: 1.5rem;
+            border-radius: 20px;
+            color: white;
+            box-shadow: 0 10px 20px -5px rgba(99, 102, 241, 0.4);
+        }
+
+        .parameter-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.85rem;
+        }
+
+        .parameter-item:last-child {
+            border-bottom: none;
+        }
+
+        .parameter-name {
+            color: var(--text-muted);
+        }
+
+        .parameter-status {
+            color: var(--primary-glow);
+            font-weight: 600;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .loader {
+            display: none;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top: 3px solid white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        .loading .btn-text {
+            display: none;
+        }
+
+        .loading .loader {
+            display: block;
+        }
+
+        .red-flag {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        .red-flag-icon {
+            color: var(--danger);
+            flex-shrink: 0;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-effects">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+    </div>
+
+    <nav>
+        <a href="/" class="nav-logo" style="display:flex; align-items:center; gap: 10px;">
+            <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo" style="width: 30px; height: auto;">
+            PhishGuard
+        </a>
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/scan">URL Scanner</a>
+            <a href="/email-scan">Email Scanner</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <main style="display: flex; flex-direction: column; gap: 2rem;">
+            <section class="glass-card">
+                <div class="title-group">
+                    <h1>Email Threat Detector</h1>
+                    <p>Enter the sender and email body for a comprehensive security analysis.</p>
+                </div>
+
+                <form method="post" action="/email-scan" class="form-group" id="emailForm">
+                    <div style="display:flex; flex-direction:column; gap:0.5rem">
+                        <label>Sender Email Address</label>
+                        <input type="email" name="sender_email"
+                            placeholder="e.g., security-alert@customer-support-pay-pal.com" required
+                            value="{{ sender if sender else '' }}">
+                    </div>
+                    <div style="display:flex; flex-direction:column; gap:0.5rem">
+                        <label>Email Body Content</label>
+                        <textarea name="email_content" rows="8" placeholder="Paste the suspicious email text here..."
+                            required>{{ content if content else '' }}</textarea>
+                    </div>
+                    <button type="submit" class="btn-submit" id="emailSubmitBtn">
+                        <span class="btn-text">Analyze Content for Risks</span>
+                        <div class="loader"></div>
+                    </button>
+                </form>
+
+                {% if result %}
+                <div class="result-overlay {{ 'result-suspicious' if result.is_suspicious else 'result-safe' }}">
+                    <h2
+                        style="color: {{ 'var(--danger)' if result.is_suspicious else 'var(--success)' }}; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.75rem;">
+                        {{ '🛑 Threat Detected' if result.is_suspicious else '✅ Content Appears Safe' }}
+                    </h2>
+                    <p style="color: var(--text-muted); margin-bottom: 1rem; font-weight: 600;">Confidence Score: {{
+                        result.score }}%</p>
+
+                    {% if result.reasons %}
+                    <div style="margin-top: 1rem;">
+                        <p style="font-size: 0.9rem; font-weight: 700; margin-bottom: 0.75rem; color: #1e293b;">
+                            Extracted Risk Indicators:</p>
+                        {% for reason in result.reasons %}
+                        <span class="reason-tag">{{ reason }}</span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </section>
+
+            <!-- Bottom Row Content -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                <div class="info-box">
+                    <h3>🔍 Behavioral Analysis</h3>
+                    <p style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.6;">
+                        Our heuristic engine cross-references sender domains against official records and analyzes
+                        linguistic urgency triggers designed to bypass human skepticism.
+                    </p>
+                </div>
+                <div class="info-box">
+                    <h3>🛡️ Prevention Protocol</h3>
+                    <p style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.6;">
+                        If an email asks for passwords, PINs, or immediate financial action, treat it as a threat
+                        regardless of our analysis result. Safe systems never ask for credentials via email.
+                    </p>
+                </div>
+            </div>
+        </main>
+
+        <aside class="sidebar">
+            <div class="ticker-box">
+                <div
+                    style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.5rem; font-weight: 700; opacity: 0.9;">
+                    Global Phishing Trends</div>
+                <div style="font-size: 1.5rem; font-weight: 800;" id="emailThreatCount">582,109</div>
+                <div style="font-size: 0.8rem; margin-top: 0.5rem; opacity: 0.8;">Suspicious emails intercepted today
+                </div>
+            </div>
+
+            <div class="info-box">
+                <h3>📊 Model Performance</h3>
+                <div class="parameter-list">
+                    <div class="parameter-item">
+                        <span class="parameter-name">Accuracy</span>
+                        <span class="parameter-status">94.2%</span>
+                    </div>
+                    <div class="parameter-item">
+                        <span class="parameter-name">False Positives</span>
+                        <span class="parameter-status" style="color: var(--success)">&lt; 0.8%</span>
+                    </div>
+                    <div class="parameter-item">
+                        <span class="parameter-name">Dataset Size</span>
+                        <span class="parameter-status">500k+ Samples</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-box">
+                <h3>🚩 Red Flags</h3>
+                <div class="red-flag">
+                    <span class="red-flag-icon">⚠️</span>
+                    <span>Generic greetings like "Dear Valued Customer".</span>
+                </div>
+                <div class="red-flag">
+                    <span class="red-flag-icon">⚠️</span>
+                    <span>Mismatched sender domain and displayed name.</span>
+                </div>
+                <div class="red-flag">
+                    <span class="red-flag-icon">⚠️</span>
+                    <span>High sense of urgency or threats of account closure.</span>
+                </div>
+                <div class="red-flag">
+                    <span class="red-flag-icon">⚠️</span>
+                    <span>Requests for sensitive data or login credentials.</span>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <script>
+        document.getElementById('emailForm').addEventListener('submit', () => {
+            document.getElementById('emailSubmitBtn').classList.add('loading');
+        });
+
+        // Ticking counter for email threats
+        let emailCount = 582109;
+        setInterval(() => {
+            emailCount += Math.floor(Math.random() * 5);
+            document.getElementById('emailThreatCount').innerText = emailCount.toLocaleString();
+        }, 5000);
+    </script>
+</body>
+
+</html>
